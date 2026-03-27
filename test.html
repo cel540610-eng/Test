@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Dark Escape</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #050505;
+            color: white;
+            font-family: sans-serif;
+            overflow: hidden;
+            touch-action: none; /* Отключает зум и скролл браузера */
+        }
+
+        #game-ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+
+        /* Эффект темноты */
+        #vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 30%, black 90%);
+            pointer-events: none;
+        }
+
+        /* Тот самый "стеклянный" джойстик */
+        #joystick-zone {
+            position: absolute;
+            bottom: 50px;
+            left: 50px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #stick {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Кнопка действия */
+        #action-btn {
+            position: absolute;
+            bottom: 70px;
+            right: 50px;
+            width: 80px;
+            height: 80px;
+            background: rgba(200, 0, 0, 0.3);
+            border: 2px solid #600;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="vignette"></div>
+
+    <div id="game-ui">
+        <h1>СЧЕТ: <span id="score">0</span></h1>
+        <p>Исследуйте тьму...</p>
+    </div>
+
+    <div id="joystick-zone">
+        <div id="stick"></div>
+    </div>
+
+    <button id="action-btn">ИСКАТЬ</button>
+
+    <script>
+        let score = 0;
+        const scoreEl = document.getElementById('score');
+        const btn = document.getElementById('action-btn');
+
+        // Простая механика "поиска" во тьме
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            score++;
+            scoreEl.innerText = score;
+            
+            // Вспышка экрана при клике
+            document.body.style.background = "#1a1a1a";
+            setTimeout(() => {
+                document.body.style.background = "#050505";
+            }, 50);
+        });
+
+        // Логика джойстика (визуальное смещение)
+        const zone = document.getElementById('joystick-zone');
+        const stick = document.getElementById('stick');
+
+        zone.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            const rect = zone.getBoundingClientRect();
+            const x = touch.clientX - rect.left - rect.width / 2;
+            const y = touch.clientY - rect.top - rect.height / 2;
+            
+            const dist = Math.min(Math.sqrt(x*x + y*y), 40);
+            const angle = Math.atan2(y, x);
+            
+            stick.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+        });
+
+        zone.addEventListener('touchend', () => {
+            stick.style.transform = `translate(0,0)`;
+        });
+    </script>
+</body>
+</html>
